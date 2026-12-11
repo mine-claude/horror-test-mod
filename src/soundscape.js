@@ -4,6 +4,7 @@
 //   - Binaural 3D spatial SFX with automatic cave/room acoustics and wall occlusion (`horror_fx`);
 //   - Evolving seamless sub-bass dread bed (`drone_loop`) that stays completely silent when calm, swells in during
 //     dread/blackout, and drops into an eerie acoustic vacuum (dead silence) right before a shock!
+//   - Rain bed (`rain_loop`) that follows the Blood Rain intensity;
 //   - Live 3D HRTF emitter (`monolith_loop`) attached to the nearest Listening Monolith so its pulsing resonance
 //     pans naturally around headphones and muffles behind stone walls;
 //   - Dynamic heartbeat acceleration + brief panic lowpass muffle ("tunnel vision" audio) on intense shrieks.
@@ -30,6 +31,9 @@ export function createHorrorSoundscape(ctx) {
     let droneBus = null;
     let heartBus = null;
     let droneVoice = null;
+    let rainBus = null;
+    let rainVoice = null;
+    let rainVol = 0;
     let monolithEmitter = null;
     let droneVol = 0;
     let duckUntilMs = 0;
@@ -41,6 +45,7 @@ export function createHorrorSoundscape(ctx) {
     try {
         fxBus = ctx.audio?.bus?.('horror_fx', { volume: 0.92, environment: true }) ?? null;
         droneBus = ctx.audio?.bus?.('horror_drone', { volume: 0.0, environment: false }) ?? null;
+        rainBus = ctx.audio?.bus?.('horror_rain', { volume: 0.85, environment: false }) ?? null;
         heartBus = ctx.audio?.bus?.('horror_heart', { volume: 0.80, environment: true }) ?? null;
     }
     catch { /* server or no Web Audio */ }
@@ -88,6 +93,14 @@ export function createHorrorSoundscape(ctx) {
                 catch { /* */ }
                 droneVoice = null;
             }
+            if (rainVoice) {
+                try {
+                    rainVoice.stop();
+                }
+                catch { /* */ }
+                rainVoice = null;
+            }
+            rainVol = 0;
             if (monolithEmitter) {
                 try {
                     monolithEmitter.remove();
@@ -138,6 +151,31 @@ export function createHorrorSoundscape(ctx) {
                 }
                 catch { /* */ }
                 droneVoice = null;
+            }
+        }
+        // Rain bed: follows the Blood Rain intensity, and stops playing once the storm has faded out
+        rainVol += (clamp(st.rain ?? 0, 0, 1) * 0.7 - rainVol) * Math.min(1, dt * 1.5);
+        if (rainBus) {
+            if (rainVol > 0.015) {
+                if (!rainVoice || !rainVoice.playing) {
+                    try {
+                        rainVoice = rainBus.play('rain_loop', { volume: rainVol, loop: true });
+                    }
+                    catch { /* */ }
+                }
+                else {
+                    try {
+                        rainVoice.setVolume(rainVol);
+                    }
+                    catch { /* */ }
+                }
+            }
+            else if (rainVoice) {
+                try {
+                    rainVoice.stop();
+                }
+                catch { /* */ }
+                rainVoice = null;
             }
         }
         // 3) Dynamic accelerating heartbeat when dread > 38%

@@ -16,8 +16,8 @@ Cinema-grade slow-burn psychological horror & mystery mod for MineClaude — ful
    - **Camera Phantom (`hollow_echo:camera_phantom` — "Fantasma da Câmera"):** **100% INVISIBLE to the naked eye** — materializes ONLY inside the 3D Camcorder's live LCD screen (flickering EVP ghost in normal mode, razor-sharp glowing phantom in Night Vision). Unhinges its jaw and approaches in choppy 6-FPS stop-motion horror frames when caught on camera; hold the lens on it to fill the in-LCD **EVP Capture Gauge** to 100% to exorcise it and unlock a shard/tape!
    - **The Other (`hollow_echo:doppelganger` — "O Outro"):** stands motionless in the fog disguised as a normal humanoid player until stared at or approached — then snaps its neck 80° sideways, opens a hollow black void face, stretches its arms 38% longer, and marches relentlessly toward you (*It Follows*).
 
-3. **Cinema-Grade 3D HRTF Audio & Soundscape (`tools/gen-sounds.ts`, `src/soundscape.ts`)**
-   - 15 deterministic 32 kHz WAVs built with two-pole formant resonators, Schroeder cavern reverb, and stick-slip friction, routed through `ctx.audio` with binaural 3D HRTF positioning, wall occlusion, cave acoustics, acoustic vacuum ducking, panic lowpass muffle, and a live 3D Monolith emitter.
+3. **3D HRTF Audio & Soundscape (`tools/gen-eleven-sounds.mjs`, `src/soundscape.ts`)**
+   - 22 sounds (19 effects + 3 ambient loops) generated with the ElevenLabs sound-effects model and converted to 32 kHz mono WAV at one loudness; the prompt behind each file is in `sounds/ELEVENLABS.json`. They are routed through `ctx.audio` with binaural 3D HRTF positioning, wall occlusion, cave acoustics, acoustic vacuum ducking, panic lowpass muffle, a rain bed for the Blood Rain, and a live 3D Monolith emitter.
 
 4. **3D Peripheral Hallucinations & Eclipse Sky (`src/hallucinations.ts`, `src/client.ts`)**
    - **`olhos`:** three glowing cyan vertical slits watching from the dark that blink out the instant your crosshair or flashlight sweeps over them.

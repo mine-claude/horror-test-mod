@@ -56,10 +56,11 @@ export const MOB = Object.freeze({
 export const SOUND_NAMES = Object.freeze([
   'chime', 'shriek', 'step', 'whisper', 'knock', 'snuff', 'click', 'beep', 'heartbeat',
   'door_creak', 'cave_boom', 'static_burst', 'scrape', 'siren', 'slap', 'caw',
+  'rustle', 'neck_snap', 'skitter',
 ] as const);
 
 export const AMBIENT_SOUND_NAMES = Object.freeze([
-  'drone_loop', 'monolith_loop',
+  'drone_loop', 'monolith_loop', 'rain_loop',
 ] as const);
 
 export const soundId = (name: string) => `${MOD_ID}:${name}`;

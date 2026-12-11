@@ -414,6 +414,7 @@ export default function registerClient(ctx: any) {
         dread: state.dread,
         blackout: Math.max(state.blackout, state.bloodRain * 0.75),
         radioStatic: (state.holdingCamcorder || holdingRecorder) ? state.signal : 0,
+        rain: state.bloodRain,
         monolithPos: state.monolithPos,
       }, dt, nowMs);
 

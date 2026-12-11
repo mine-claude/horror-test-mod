@@ -125,8 +125,10 @@ export class RibCrawler extends MobType {
             return { stay: true };
         }
         if (d.s === 'lunge') {
-            if (since >= 550)
+            if (since >= 550) {
+                this.#say(e, 'skitter', 22);
                 this.#enter(e, 'skitter');
+            }
             return { walk: [dx / len, dz / len], pace: 2.2, yaw };
         }
         if (d.s === 'recoil') {

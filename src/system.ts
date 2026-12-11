@@ -927,7 +927,7 @@ export function createHorrorRuntime(ctx: any, channels: any, attach: any) {
           const feetBlk = world.getBlock({ x: Math.floor(player.pos.x), y: Math.floor(player.pos.y), z: Math.floor(player.pos.z) });
           if (feetBlk === BLOCK.tallCorn || feetBlk === BLOCK.tallWheat) {
             if ((m.seq++ % 2) === 0) {
-              playSpatial(player, 'scrape', player.pos, { radius: 12, volume: 0.32, rate: 1.55 });
+              playSpatial(player, 'rustle', player.pos, { radius: 12, volume: 0.5 });
             }
             if (hash01(m.seq * 71 + Math.floor(nowS)) < 0.14) {
               const sideRustle = behindOffset(player.pos, player.look ?? { x: 0, y: 0, z: -1 }, 4.5, (hash01(m.seq) < 0.5 ? -1 : 1) * 4);

@@ -128,7 +128,7 @@ export class Doppelganger extends MobType {
       if (lookedAt) d.stareMs = (d.stareMs ?? 0) + dtMs;
       if (bd <= 13.5 || d.stareMs >= 1100) {
         // Neck snap reveal!
-        this.#say(e, 'knock', 22);
+        this.#say(e, 'neck_snap', 22);
         this.#say(e, 'whisper', 20);
         this.#env.sendJolt(p, 0.38, 400, 0.45);
         this.#enter(e, 'reveal');

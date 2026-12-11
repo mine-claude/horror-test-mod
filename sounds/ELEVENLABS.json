@@ -1,0 +1,134 @@
+{
+  "whisper": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Close breathy unintelligible human whisper right behind the listener, dry, intimate, unsettling, horror, no music",
+    "generated": "2026-12-11"
+  },
+  "caw": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "A single crow cawing twice, harsh and hoarse, outdoors in a quiet foggy field, slight distance, no other birds",
+    "generated": "2026-12-11"
+  },
+  "door_creak": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Old heavy wooden door slowly creaking open on rusty hinges in an empty house, long groan, no music",
+    "generated": "2026-12-11"
+  },
+  "shriek": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Inhuman creature shriek, piercing raspy scream that drops into a guttural growl, horror monster, close, no music",
+    "generated": "2026-12-11"
+  },
+  "step": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Single dry footstep on gravel and loose stones, close, no ambience",
+    "generated": "2026-12-11"
+  },
+  "scrape": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Claws slowly dragging across wet stone, long grinding scrape, close, cave, horror",
+    "generated": "2026-12-11"
+  },
+  "knock": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Three slow heavy knocks on a hollow wooden wall, uneven spacing, empty room",
+    "generated": "2026-12-11"
+  },
+  "siren": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Distant old mechanical air raid siren winding up and wailing, rusty, eerie, echoing over an empty town",
+    "generated": "2026-12-11"
+  },
+  "slap": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Open hand slapping hard against a glass window pane, then skin squeaking as it drags down the glass, close",
+    "generated": "2026-12-11"
+  },
+  "cave_boom": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Deep distant underground rumble and boom, a huge cavern groaning far below, low sub bass, long echoing tail",
+    "generated": "2026-12-11"
+  },
+  "rustle": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Someone pushing through tall dry corn stalks, quick dry leaves rustling and brushing, close, no wind",
+    "generated": "2026-12-11"
+  },
+  "neck_snap": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Sickening neck snap, wet bone crack and cartilage crunch, close, horror, dry",
+    "generated": "2026-12-11"
+  },
+  "skitter": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Large insect-like creature skittering fast across stone, rapid clicking of many hard bony legs, close, horror",
+    "generated": "2026-12-11"
+  },
+  "rain_loop": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Heavy thick rain falling on dirt and leaves, dense downpour, slightly viscous drops, dark ominous, no thunder, no music",
+    "generated": "2026-12-11"
+  },
+  "chime": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Waterphone bowed slowly, eerie metallic wavering tone with a long dark resonant tail, horror film sting, no melody",
+    "generated": "2026-12-11"
+  },
+  "snuff": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "A torch flame suddenly blown out, quick whoosh of air then a short hiss of smoke, close, dry",
+    "generated": "2026-12-11"
+  },
+  "drone_loop": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Dark ambient horror drone, deep sub bass rumble with faint cold wind and distant metallic groans, slow, oppressive, no melody, no rhythm",
+    "generated": "2026-12-11"
+  },
+  "heartbeat": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "One single human heartbeat, deep muffled lub-dub heard from inside the chest, low thump, no ambience",
+    "generated": "2026-12-11"
+  },
+  "click": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Single click of a heavy metal flashlight push button switch, crisp mechanical, very close, dry",
+    "generated": "2026-12-11"
+  },
+  "beep": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Short electronic beep of an old handheld tape recorder, small speaker, slightly distorted, single tone",
+    "generated": "2026-12-11"
+  },
+  "static_burst": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Sudden short burst of analog radio static and electrical interference, harsh crackle, abrupt cut",
+    "generated": "2026-12-11"
+  },
+  "monolith_loop": {
+    "source": "ElevenLabs sound effects",
+    "model": "eleven_text_to_sound_v3",
+    "prompt": "Low pulsing resonant hum of a huge ancient stone, deep harmonic throb, slow hypnotic pulse, ominous, no melody",
+    "generated": "2026-12-11"
+  }
+}
