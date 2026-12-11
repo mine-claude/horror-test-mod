@@ -207,17 +207,34 @@ void main() {
     // Wide smooth peripheral spill + bright focused halogen core hotspot
     float spill = smoothstep(0.70, 0.90, align);
     float spot = smoothstep(0.92, 0.988, align);
-    float rangeFade = 1.0 - smoothstep(28.0, 46.0, dist);
-    float atten = rangeFade / (1.0 + 0.014 * dist + 0.0011 * dist * dist);
-    beam = (spill * 0.80 + spot * 1.38) * atten * ndl * lightOn;
+    // A hand torch falls off fast: full strength at arm's length, about 70% at 10 blocks, under a third at 30. With a
+    // slow falloff the whole cone sits at full strength and the far, already misty ground is lifted into a pale disc.
+    float rangeFade = 1.0 - smoothstep(26.0, 40.0, dist);
+    float atten = rangeFade / (1.0 + 0.02 * dist + 0.0018 * dist * dist);
+    beam = (spill * 0.35 + spot * 0.65) * atten * ndl * lightOn;
 
-    float lumaRaw = max(0.004, dot(baseColor, vec3(0.299, 0.587, 0.114)));
-    float liftGain = clamp(0.48 / lumaRaw, 1.0, 11.5);
+    // The beam has to behave like light: it multiplies what the surface already shows, by ONE gain for the whole
+    // area, so a dark plank next to a pale stone stays darker than it, as under the sun. The gain comes from how lit
+    // the surroundings already are (luma averaged over neighbours at a similar depth), never from the pixel's own luma:
+    // that would push every pixel to the same brightness and wash the scene out to a flat pale grey.
+    const vec3 LUMA = vec3(0.299, 0.587, 0.114);
+    float areaLuma = dot(baseColor, LUMA);
+    float areaWeight = 1.0;
+    for (int i = 0; i < 8; i++) {
+      float a = float(i) * 2.39996;
+      vec2 tapUv = sampleUv + vec2(cos(a), sin(a)) * (6.0 + float(i) * 3.5) / resolution;
+      float sameSurface = 1.0 - smoothstep(0.08, 0.25, abs(linearDepth(tapUv) - d) / max(1.0, d));
+      areaLuma += dot(texture2D(tColor, tapUv).rgb, LUMA) * sameSurface;
+      areaWeight += sameSurface;
+    }
+    areaLuma = max(0.004, areaLuma / areaWeight);
+    float liftGain = clamp(0.38 / areaLuma, 1.0, 16.0);
     vec3 lifted = baseColor * liftGain;
-    vec3 halogen = vec3(1.05, 0.97, 0.83);
-    float mixAmt = clamp(beam * 1.15, 0.0, 0.94);
+    // soft shoulder: a pale surface in the hotspot rolls off toward white, it does not clip to it
+    lifted /= 1.0 + max(0.0, dot(lifted, LUMA) - 0.72) * 0.9;
+    vec3 halogen = vec3(1.04, 0.97, 0.86);
+    float mixAmt = clamp(beam * 3.0, 0.0, 0.94);
     color = mix(color, lifted * halogen, mixAmt);
-    color += halogen * beam * 0.16;
   }
 
   // ---- CAMCORDER NIGHT VISION MODE (Outlast-style emerald/cyan infrared amplification) ----
@@ -310,7 +327,7 @@ void main() {
       float emissivePunch = smoothstep(0.44, 0.96, pixLuma) * (0.38 + pixWarmth * 0.34);
 
       // Flashlight beam also clears contrast along lit surfaces so lit structures remain sharp & readable!
-      float clearAmt = clamp(beam * 0.62 + emissivePunch, 0.0, 0.82);
+      float clearAmt = clamp(beam * 1.7 + emissivePunch, 0.0, 0.85);
       float finalFog = fogFactor * (1.0 - clearAmt);
       color = mix(color, fogColor, finalFog);
 
@@ -341,7 +358,7 @@ void main() {
       vec3 beamTint = uNightVision > 0.3 ? vec3(0.35, 0.98, 0.62) : vec3(1.00, 0.92, 0.76);
       // Slight warm-amber tint when blood rain or thick dust is present
       beamTint = mix(beamTint, vec3(0.95, 0.65, 0.55), uBloodRain * 0.38);
-      color += beamTint * clamp(beamScatter * 0.24, 0.0, 0.42);
+      color += beamTint * clamp(beamScatter * 0.16, 0.0, 0.24);
     }
   }
 
