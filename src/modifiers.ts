@@ -49,6 +49,7 @@ class BodycamModifier extends WorldModifierType {
 const GATED_BLOCKS = [
   BLOCK.snuffedTorch, BLOCK.monolith, BLOCK.ward, BLOCK.ritualAsh, BLOCK.fracturedPillar, BLOCK.cairn,
   BLOCK.bonePile, BLOCK.scarecrow, BLOCK.totem,
+  BLOCK.tallCorn, BLOCK.tallWheat, BLOCK.crackedAsphalt, BLOCK.roadLine, BLOCK.flickeringLamp,
 ];
 const GATED_ITEMS = [...GATED_BLOCKS, ITEM.flashlight, ITEM.camcorder, ITEM.recorder, ITEM.shard, ITEM.tape];
 const GATED_RECIPES = [

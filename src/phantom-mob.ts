@@ -157,8 +157,8 @@ export class CameraPhantom extends MobType {
         this.#say(e, bd < 9 ? 'whisper' : 'step', 22);
       }
       // Creep silently to an unsettling 6.5..10 block distance — NEVER attacks while invisible!
-      if (bd > 9.5) return { walk: [(dx / len) * 1.9, (dz / len) * 1.9], yaw };
-      if (bd < 6.0) return { walk: [-(dx / len) * 1.3, -(dz / len) * 1.3], yaw };
+      if (bd > 9.5) return { walk: [dx / len, dz / len], pace: 1.9, yaw };
+      if (bd < 6.0) return { walk: [-dx / len, -dz / len], pace: 1.3, yaw };
       return { walk: [0, 0], yaw };
     }
 
@@ -233,6 +233,6 @@ export class CameraPhantom extends MobType {
 
     // Choppy stop-motion lunge bursts matching the 6-FPS horror animation!
     const burst = Math.floor(e.now / 260) % 2 === 0 ? 3.5 : 0.7;
-    return { walk: [(dx / len) * burst, (dz / len) * burst], yaw };
+    return { walk: [dx / len, dz / len], pace: burst, yaw };
   }
 }

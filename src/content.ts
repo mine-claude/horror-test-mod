@@ -9,11 +9,14 @@ import { AMBIENT_SOUND_NAMES, BLOCK, ITEM, SOUND_NAMES, TUNING } from './constan
 import {
   BONE_PILE_GEOMETRY, BONE_PILE_MODEL,
   CAIRN_GEOMETRY, CAIRN_MODEL,
+  FLICKERING_LAMP_GEOMETRY, FLICKERING_LAMP_MODEL,
   FRACTURED_PILLAR_GEOMETRY, FRACTURED_PILLAR_MODEL,
   MONOLITH_GEOMETRY, MONOLITH_MODEL,
   RITUAL_ASH_GEOMETRY, RITUAL_ASH_MODEL,
   SCARECROW_GEOMETRY, SCARECROW_MODEL,
   SNUFFED_TORCH_GEOMETRY, SNUFFED_TORCH_MODEL,
+  TALL_CORN_GEOMETRY, TALL_CORN_MODEL,
+  TALL_WHEAT_GEOMETRY, TALL_WHEAT_MODEL,
   TOTEM_GEOMETRY, TOTEM_MODEL,
   WARD_GEOMETRY, WARD_MODEL,
 } from './block-models.ts';
@@ -165,6 +168,70 @@ class CursedTotemBlock extends BlockType {
   model = TOTEM_MODEL;
 }
 
+class TallCornBlock extends BlockType {
+  name = 'Milharal Alto';
+  solid = false;
+  transparent = true;
+  hardness = 0.2;
+  light = 0;
+  soundAbsorption = 0.35;
+  drop = BLOCK.tallCorn;
+  tiles = { all: 'hollow_echo:corn_leaf' };
+  geometry = TALL_CORN_GEOMETRY;
+  model = TALL_CORN_MODEL;
+}
+
+class TallWheatBlock extends BlockType {
+  name = 'Trigo Seco Alto';
+  solid = false;
+  transparent = true;
+  hardness = 0.15;
+  light = 0;
+  soundAbsorption = 0.3;
+  drop = BLOCK.tallWheat;
+  tiles = { all: 'hollow_echo:dead_wheat' };
+  geometry = TALL_WHEAT_GEOMETRY;
+  model = TALL_WHEAT_MODEL;
+}
+
+class CrackedAsphaltBlock extends BlockType {
+  name = 'Asfalto Rachado';
+  solid = true;
+  transparent = false;
+  hardness = 2.2;
+  light = 0;
+  soundAbsorption = 0.1;
+  tags = ['c:mineable/pickaxe'];
+  drop = BLOCK.crackedAsphalt;
+  tiles = { all: 'hollow_echo:asphalt' };
+}
+
+class RoadLineBlock extends BlockType {
+  name = 'Asfalto com Faixa';
+  solid = true;
+  transparent = false;
+  hardness = 2.2;
+  light = 0;
+  soundAbsorption = 0.1;
+  tags = ['c:mineable/pickaxe'];
+  drop = BLOCK.roadLine;
+  tiles = { top: 'hollow_echo:asphalt_line', bottom: 'hollow_echo:asphalt', side: 'hollow_echo:asphalt' };
+}
+
+class FlickeringLampBlock extends BlockType {
+  name = 'Poste Piscando';
+  solid = true;
+  transparent = true;
+  hardness = 2.0;
+  light = 12;
+  soundAbsorption = 0.1;
+  tags = ['c:mineable/pickaxe'];
+  drop = BLOCK.flickeringLamp;
+  tiles = { all: 'hollow_echo:ward_iron' };
+  geometry = FLICKERING_LAMP_GEOMETRY;
+  model = FLICKERING_LAMP_MODEL;
+}
+
 class FieldFlashlightItem extends ItemType {
   name = 'Lanterna de Campo';
   icon = ITEM.flashlight;
@@ -246,6 +313,12 @@ function paintTextures(ctx: any) {
   paintNoiseTile(ctx, 'old_bone', ['#dcd5c4', '#cfc7b4', '#c2b9a4', '#e6dfd0'], (x, y) => ((x * 5 + y * 7) % 19 === 0 ? '#8c8472' : null));
   paintNoiseTile(ctx, 'burlap_cloth', ['#5b4b38', '#4c3e2d', '#685640', '#3d3123'], (x, y) => ((x % 3 === 0 || y % 4 === 0) ? '#32271b' : null));
   paintNoiseTile(ctx, 'blood_rust', ['#4a1416', '#380e10', '#5e1a1d', '#2b090b']);
+  paintNoiseTile(ctx, 'corn_stalk', ['#5e5a34', '#4d4a2a', '#6b653b', '#3f3d23']);
+  paintNoiseTile(ctx, 'corn_leaf', ['#4b5128', '#3c4220', '#5c5e2e', '#665b32'], (x, y) => ((x + y) % 7 === 0 ? '#78683a' : null));
+  paintNoiseTile(ctx, 'corn_cob', ['#b89c4c', '#a2873e', '#c9ae5d', '#8a7234']);
+  paintNoiseTile(ctx, 'dead_wheat', ['#9e8954', '#8b7746', '#b29d64', '#74633a'], (x, y) => (y % 4 === 0 ? '#625330' : null));
+  paintNoiseTile(ctx, 'asphalt', ['#23262b', '#1c1f24', '#2a2e34', '#181a1f'], (x, y) => ((x === y && x > 3 && x < 12) || (x === 14 - y && y > 8) ? '#0e1013' : null));
+  paintNoiseTile(ctx, 'asphalt_line', ['#23262b', '#1c1f24', '#2a2e34'], (x, y) => (x >= 6 && x <= 9 && y >= 2 && y <= 13 ? ((x + y) % 5 === 0 ? '#8c7634' : '#b89a3e') : null));
 
   // Fallback 16px icons (replaced in browser by sculpted 3D item models from item-models.ts!)
   paintNoiseTile(ctx, 'flashlight', ['#2c333b', '#3d4650', '#1c2127'], (x, y) => (x > 9 && y < 6 ? '#fff4d4' : null));
@@ -280,6 +353,11 @@ export function registerContent(ctx: any) {
   ctx.blocks.register('bone_pile', new BonePileBlock());
   ctx.blocks.register('cursed_scarecrow', new CursedScarecrowBlock());
   ctx.blocks.register('cursed_totem', new CursedTotemBlock());
+  ctx.blocks.register('tall_corn', new TallCornBlock());
+  ctx.blocks.register('tall_wheat', new TallWheatBlock());
+  ctx.blocks.register('cracked_asphalt', new CrackedAsphaltBlock());
+  ctx.blocks.register('road_line', new RoadLineBlock());
+  ctx.blocks.register('flickering_lamp', new FlickeringLampBlock());
 
   ctx.items.register('flashlight', new FieldFlashlightItem());
   ctx.items.register('camcorder', new FieldCamcorderItem());

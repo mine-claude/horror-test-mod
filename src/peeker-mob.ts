@@ -181,7 +181,7 @@ export class TreePeeker extends MobType {
         const hdx = hide.x - m.pos.x, hdz = hide.z - m.pos.z;
         const hDist = Math.hypot(hdx, hdz);
         if (hDist > 0.45) {
-          return { walk: [(hdx / hDist) * 3.8, (hdz / hDist) * 3.8], yaw };
+          return { walk: [hdx / hDist, hdz / hDist], pace: 3.8, yaw };
         }
       }
       return { walk: [0, 0], yaw };
@@ -215,7 +215,7 @@ export class TreePeeker extends MobType {
         this.#enter(e, d.peekSide ?? 'peek_right');
         return { walk: [0, 0], yaw };
       }
-      return { walk: [(dx / dist) * 5.2, (dz / dist) * 5.2], yaw: Math.atan2(-dx, -dz) };
+      return { walk: [dx / dist, dz / dist], pace: 5.2, yaw: Math.atan2(-dx, -dz) };
     }
 
     this.#enter(e, 'peek_right');

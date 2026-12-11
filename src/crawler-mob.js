@@ -74,7 +74,7 @@ export class RibCrawler extends MobType {
         }
         catch { /* */ }
     }
-    #fair(p) { return !!p && !p.dead && !p.creative && !(p.room && p.room !== 'mundo'); }
+    #fair(p) { return !!p && !p.dead && !(p.room && p.room !== 'mundo'); }
     ai(e) {
         if (!stalkerOn(this.#env.ctx))
             return { stay: true };
@@ -127,12 +127,12 @@ export class RibCrawler extends MobType {
         if (d.s === 'lunge') {
             if (since >= 550)
                 this.#enter(e, 'skitter');
-            return { walk: [(dx / len) * 2.2, (dz / len) * 2.2], yaw };
+            return { walk: [dx / len, dz / len], pace: 2.2, yaw };
         }
         if (d.s === 'recoil') {
             if (since >= 2200)
                 this.#enter(e, 'crouch');
-            return { walk: [(-dx / len) * 4.8, (-dz / len) * 4.8], yaw: yawTo(p.pos, m.pos) };
+            return { walk: [-dx / len, -dz / len], pace: 4.8, yaw: yawTo(p.pos, m.pos) };
         }
         // skitter chase
         if (litHit && e.now >= (d.recoilCd ?? 0)) {
@@ -143,14 +143,16 @@ export class RibCrawler extends MobType {
             }
             catch { /* */ }
             this.#enter(e, 'recoil');
-            return { walk: [(-dx / len) * 4.5, (-dz / len) * 4.5], yaw: yawTo(p.pos, m.pos) };
+            return { walk: [-dx / len, -dz / len], pace: 4.5, yaw: yawTo(p.pos, m.pos) };
         }
         if (bd <= 2.1 && Math.abs(p.pos.y - m.pos.y) <= 2.0 && e.now >= (d.hitCd ?? 0)) {
             d.hitCd = e.now + 1150;
-            try {
-                p.damage(5, DAMAGE.claw);
+            if (!p.creative) {
+                try {
+                    p.damage(5, DAMAGE.claw);
+                }
+                catch { /* */ }
             }
-            catch { /* */ }
             this.#say(e, 'scrape', 18);
             this.#env.sendJolt(p, 0.72, 480, 0.55);
             return { walk: [0, 0], yaw };
@@ -159,6 +161,6 @@ export class RibCrawler extends MobType {
             d.lastStep = e.now;
             this.#say(e, 'step', 18);
         }
-        return { walk: [(dx / len) * 5.1, (dz / len) * 5.1], yaw };
+        return { walk: [dx / len, dz / len], pace: 5.1, yaw };
     }
 }

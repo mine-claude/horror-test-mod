@@ -9,7 +9,7 @@ import { FIELD_LOGS, countLogs, logByTrigger, nextUndiscoveredLog, unlockLog } f
 import { batteryFraction, behindOffset, clamp, dist3, hash01, isBehindPlayer, isLookingAt, signalStrength, stepDread, } from './math.ts';
 import { ALL_EVENT_IDS, nextQuietGapSeconds, phaseFromExposure, pickBloodRainBeat, pickNextHorrorEvent, } from './director.ts';
 import { buildCreepyWarning } from './warnings.ts';
-import { buildStructure, findStructureSpot } from './structures.ts';
+import { buildStructure, findStructureSpot, pickAutoRegionStructure } from './structures.ts';
 import { behindTreeSpot, findNearestTreeTrunk } from './peeker-mob.ts';
 const memory = new WeakMap();
 function memOf(player, nowS) {
@@ -76,6 +76,44 @@ export function findNearestBlock(world, center, targetBlock, radius, maxDy = 5) 
 }
 export function createHorrorRuntime(ctx, channels, attach) {
     const activeThreats = new Map();
+    // Automatic regional exploration generator: spawns full Abandoned Villages, Highways, Cornfields & Farms naturally
+    // as players explore fresh 144x144 Overworld regions (works in new & existing worlds, survival & creative!).
+    const AUTO_REGION_SIZE = 220;
+    const generatedRegions = new Set();
+    function tryAutoGenerateRegion(world, player, m, nowS) {
+        if (!world || !player || !anomaliesOn(ctx))
+            return;
+        if (player.room && player.room !== 'mundo')
+            return;
+        if (player.dimension && player.dimension !== 'mineclaude:overworld')
+            return;
+        if (player.pos.y < TUNING.caveY)
+            return;
+        // Keep immediate world spawn (0, 0) clean within 56 blocks
+        if (Math.hypot(player.pos.x, player.pos.z) < 56)
+            return;
+        const rx = Math.floor(player.pos.x / AUTO_REGION_SIZE);
+        const rz = Math.floor(player.pos.z / AUTO_REGION_SIZE);
+        const key = `${rx},${rz}`;
+        if (generatedRegions.has(key))
+            return;
+        // Project ahead of the player so the ~25-30 chunk ghost town emerges naturally out of the drifting fog!
+        const kind = pickAutoRegionStructure(rx, rz);
+        const frontDist = kind === 'cursed_crossroads' ? 46 : 26;
+        const spot = findStructureSpot(world, player, rx * 313 + rz * 719 + Math.floor(nowS), true, frontDist);
+        if (!spot)
+            return;
+        // Never duplicate on top of an already-saved village/road after server restart
+        if (findNearestBlock(world, spot, BLOCK.crackedAsphalt, 24, 6) || findNearestBlock(world, spot, BLOCK.flickeringLamp, 24, 6)) {
+            generatedRegions.add(key);
+            return;
+        }
+        generatedRegions.add(key);
+        const res = buildStructure(world, kind, spot, false);
+        if (res.blocksPlaced > 20) {
+            playSpatial(player, kind === 'cursed_crossroads' ? 'caw' : 'whisper', spot, { radius: 56, volume: 0.65 });
+        }
+    }
     const reportThreat = (id, kind, pos, nowMs) => {
         activeThreats.set(id, { kind, pos: { x: pos.x, y: pos.y, z: pos.z }, atMs: nowMs });
     };
@@ -536,23 +574,34 @@ export function createHorrorRuntime(ctx, channels, attach) {
             case 'porta_nada':
             case 'fazenda':
             case 'altar':
-            case 'capela': {
+            case 'capela':
+            case 'milharal':
+            case 'estrada':
+            case 'casa':
+            case 'vila': {
                 const kind = eventId === 'cairn' ? 'trail_cairn'
                     : eventId === 'escavacao' ? 'wrong_tunnel'
                         : eventId === 'acampamento' ? 'abandoned_camp'
                             : eventId === 'porta_nada' ? 'standalone_door'
                                 : eventId === 'fazenda' ? 'abandoned_farm'
                                     : eventId === 'altar' ? 'bone_altar'
-                                        : eventId === 'capela' ? 'ruined_chapel' : 'listening_site';
-                const spot = findStructureSpot(world, player, ++m.seq * 43 + Math.floor(nowS), force);
+                                        : eventId === 'capela' ? 'ruined_chapel'
+                                            : eventId === 'milharal' ? 'cornfield'
+                                                : eventId === 'estrada' ? 'abandoned_road'
+                                                    : eventId === 'casa' ? 'abandoned_house'
+                                                        : eventId === 'vila' ? 'cursed_crossroads' : 'listening_site';
+                const frontDist = kind === 'cursed_crossroads' ? 44 : kind === 'abandoned_road' ? 18 : 12;
+                const spot = findStructureSpot(world, player, ++m.seq * 43 + Math.floor(nowS), force, frontDist);
                 if (!spot)
                     return 'Sem terreno adequado para manifestar a estrutura.';
                 const res = buildStructure(world, kind, spot, force);
                 const sfx = kind === 'wrong_tunnel' ? 'cave_boom'
-                    : (kind === 'abandoned_farm' || kind === 'bone_altar' || kind === 'ruined_chapel') ? 'caw'
-                        : kind === 'trail_cairn' ? 'scrape'
-                            : kind === 'listening_site' ? 'chime' : 'whisper';
-                playSpatial(player, sfx, spot, { radius: 40, volume: 0.94, duckMs: 900, server });
+                    : (kind === 'abandoned_farm' || kind === 'bone_altar' || kind === 'ruined_chapel' || kind === 'cornfield' || kind === 'cursed_crossroads') ? 'caw'
+                        : kind === 'abandoned_house' ? 'door_creak'
+                            : kind === 'abandoned_road' ? 'static_burst'
+                                : kind === 'trail_cairn' ? 'scrape'
+                                    : kind === 'listening_site' ? 'chime' : 'whisper';
+                playSpatial(player, sfx, spot, { radius: 44, volume: 0.94, duckMs: 900, server });
                 m.dread = clamp(m.dread + 0.34, 0, 1);
                 const labels = {
                     listening_site: 'Sitio de Escuta 3D',
@@ -560,9 +609,13 @@ export function createHorrorRuntime(ctx, channels, attach) {
                     standalone_door: 'Porta no Nada',
                     trail_cairn: 'Pilha de Pedras 3D',
                     wrong_tunnel: 'Tunel Errado',
-                    abandoned_farm: 'Fazenda Amaldicoada (celeiro + espantalho animado + ossos + urubus)',
+                    abandoned_farm: 'Fazenda Amaldicoada (celeiro + espantalho animado + milharal + ossos + urubus)',
                     bone_altar: 'Altar de Ossos (totens animados + pilha de ossos + urubus)',
                     ruined_chapel: 'Capela Abandonada (ruina + altar de ossos + totem + urubu)',
+                    cornfield: 'Milharal Amaldicoado (labirinto 15x15 de milho alto + trigo + espantalho animado + urubus)',
+                    abandoned_road: 'Estrada Abandonada (asfalto rachado 39m + postes altos 5,4m piscando + trigo seco)',
+                    abandoned_house: 'Casa Abandonada de 2 andares (varanda + poste alto piscando + sotao + ossos + totem)',
+                    cursed_crossroads: 'Vila Abandonada Procedural (~26-32 chunks: avenidas + cemiterio + capela + 14 predios + 7 plantacoes + ~18 postes 5,4m + urubus!)',
                 };
                 return `${labels[kind]} manifestado em ${spot.x}, ${spot.y}, ${spot.z} (${res.blocksPlaced} blocos).`;
             }
@@ -936,8 +989,23 @@ export function createHorrorRuntime(ctx, channels, attach) {
             m.offSent = false;
             if (m.lastPos && dist3(m.lastPos, player.pos) < 0.08)
                 m.stillSeconds += dt;
-            else
+            else {
                 m.stillSeconds = 0;
+                // Eerie rustling stalks when walking inside Tall Cursed Corn or Dead Wheat (+ occasional phantom rustle nearby!)
+                try {
+                    const feetBlk = world.getBlock({ x: Math.floor(player.pos.x), y: Math.floor(player.pos.y), z: Math.floor(player.pos.z) });
+                    if (feetBlk === BLOCK.tallCorn || feetBlk === BLOCK.tallWheat) {
+                        if ((m.seq++ % 2) === 0) {
+                            playSpatial(player, 'scrape', player.pos, { radius: 12, volume: 0.32, rate: 1.55 });
+                        }
+                        if (hash01(m.seq * 71 + Math.floor(nowS)) < 0.14) {
+                            const sideRustle = behindOffset(player.pos, player.look ?? { x: 0, y: 0, z: -1 }, 4.5, (hash01(m.seq) < 0.5 ? -1 : 1) * 4);
+                            playSpatial(player, 'step', sideRustle, { radius: 18, volume: 0.72, rate: 1.15 });
+                        }
+                    }
+                }
+                catch { /* */ }
+            }
             m.lastPos = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
             if (nowS >= m.beamApparitionAt && m.beamApparitionAt > 0) {
                 m.beamApparitionAt = -Infinity;
@@ -1089,6 +1157,10 @@ export function createHorrorRuntime(ctx, channels, attach) {
                 nearWard,
                 flashlightOn: lit,
             }, dt);
+            // Automatic regional Overworld horror village & plantation generation as players explore!
+            if ((m.seq % 4) === 0) {
+                tryAutoGenerateRegion(world, player, m, nowS);
+            }
             if (anomaliesOn(ctx) && !player.creative && !(player.room && player.room !== 'mundo')) {
                 if (inCave)
                     silentUnlockLog(player, 'deep_cave');
@@ -1207,13 +1279,17 @@ export function createHorrorRuntime(ctx, channels, attach) {
                 p.give(BLOCK.bonePile, 4, { partial: true });
                 p.give(BLOCK.scarecrow, 1, { partial: true });
                 p.give(BLOCK.totem, 2, { partial: true });
+                p.give(BLOCK.tallCorn, 8, { partial: true });
+                p.give(BLOCK.tallWheat, 8, { partial: true });
+                p.give(BLOCK.flickeringLamp, 2, { partial: true });
                 p.give(ITEM.tape, 1, { partial: true });
-                e.reply('Kit 3D entregue: Lanterna, Filmadora 3D, Gravador, Resguardo, Marco 3D, Pilha de Ossos, Espantalho, Totem de Ossos e Fita.');
+                e.reply('Kit 3D entregue: Lanterna, Filmadora 3D, Gravador, Resguardo, Marco 3D, Ossos, Espantalho, Totem, Milho Alto, Trigo, Poste e Fita.');
                 return;
             }
             if (sub === 'estrutura' || sub === 'construir' || sub === 'build') {
-                const allowed = ['fazenda', 'altar', 'capela', 'monolito', 'acampamento', 'porta_nada', 'cairn', 'escavacao'];
-                const chosen = arg;
+                const allowed = ['vila', 'casa', 'estrada', 'milharal', 'fazenda', 'altar', 'capela', 'monolito', 'acampamento', 'porta_nada', 'cairn', 'escavacao'];
+                const aliasStruct = { rua: 'estrada', rodovia: 'estrada', milho: 'milharal', trigo: 'milharal', encruzilhada: 'vila' };
+                const chosen = (aliasStruct[arg] ?? arg);
                 if (!allowed.includes(chosen)) {
                     e.reply(`Estruturas (${allowed.length}): ${allowed.join(', ')}`);
                     return;

@@ -23,9 +23,13 @@ export function buildDoppelganger(kit: any) {
     return m;
   };
 
+  const facing = new THREE.Group();
+  facing.rotation.y = Math.PI; // align +Z sculpted face to MineClaude's -Z forward axis
+  group.add(facing);
+
   const body = new THREE.Group();
   body.position.set(0, 0.72, 0);
-  group.add(body);
+  facing.add(body);
 
   // Deceptively player-like torso
   body.add(box(0.50, 0.72, 0.26, shirtMat, 0, 0.36, 0));
@@ -61,12 +65,12 @@ export function buildDoppelganger(kit: any) {
   const legL = new THREE.Group();
   legL.position.set(-0.13, 0.72, 0);
   legL.add(box(0.22, 0.72, 0.24, pantsMat, 0, -0.36, 0));
-  group.add(legL);
+  facing.add(legL);
 
   const legR = new THREE.Group();
   legR.position.set(0.13, 0.72, 0);
   legR.add(box(0.22, 0.72, 0.24, pantsMat, 0, -0.36, 0));
-  group.add(legR);
+  facing.add(legR);
 
   return { group, legs: [], arms: [], rig: { body, head, faceVoid, eyeL, eyeR, armL, armR, legL, legR } };
 }

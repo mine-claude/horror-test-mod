@@ -34,6 +34,10 @@ export type HorrorEventId =
   | 'fazenda'     // Full Cursed Abandoned Farm (ruined barn, animated Scarecrow, 3D Bone Piles & circling Vultures!)
   | 'altar'       // Cursed Bone Altar ringed by 4 animated 3D Bone Totems, Bone Piles & circling Vultures
   | 'capela'      // Ruined Abandoned Chapel with fractured arches, wooden pews, Bone Altar & Totem
+  | 'milharal'    // 15x15 towering 1.875-block Cursed Cornfield & Dead Wheat maze with animated Scarecrow & Vultures
+  | 'estrada'     // 27-block Abandoned Cracked Asphalt Highway with 3 procedurally flickering 3D streetlamps!
+  | 'casa'        // 2-story Abandoned Horror Farmhouse with porch, attic stairs, Bone Totem & Flickering Porch Lamp
+  | 'vila'        // Full Cursed Crossroads: Asphalt Highway + Flickering Lamps + Horror House + Tall Cornfield!
   | 'rastejador'  // Ambush: a 6-legged Rib Crawler drops nearby in the dark with wet-stone scraping
   | 'espectro'    // Static Phantom: a floating Lens Wraith manifests with heavy camcorder static
   | 'fantasma'    // Camera-Only Ghost: 100% invisible to the naked eye, visible ONLY inside the 3D Camcorder LCD!
@@ -43,7 +47,7 @@ export const ALL_EVENT_IDS: readonly HorrorEventId[] = Object.freeze([
   'vulto', 'olhos', 'sombra', 'porta', 'batidas', 'falha', 'calafrio', 'sinal', 'espiada',
   'aviso', 'cairn', 'escavacao', 'monolito', 'acampamento', 'porta_nada', 'breu', 'sangue',
   'sirene', 'fundo', 'falso_susto', 'gaslight', 'mao', 'vhs', 'outro',
-  'espreitador', 'urubus', 'fazenda', 'altar', 'capela',
+  'espreitador', 'urubus', 'fazenda', 'altar', 'capela', 'milharal', 'estrada', 'casa', 'vila',
   'rastejador', 'espectro', 'fantasma', 'cacada',
 ]);
 
@@ -104,9 +108,11 @@ export function pickNextHorrorEvent(c: DirectorConditions): HorrorEventId {
     if (c.inDark) pool.push(['porta_nada', 1.5]);
     if (c.inDark && !c.inCave) pool.push(['altar', 1.6]);
     if (c.inDark && !c.inCave) pool.push(['fazenda', 1.4]);
+    if (c.inDark && !c.inCave) pool.push(['milharal', 1.6]);
+    if (c.inDark && !c.inCave) pool.push(['estrada', 1.5]);
   }
 
-  // Phase 2+: 3D hand slap on camera, Doppelganger, Camera Phantom, Ruined Chapel, flashlight failure, creatures
+  // Phase 2+: 3D hand slap on camera, Doppelganger, Camera Phantom, Ruined Chapel, Abandoned House, Crossroads
   if (c.phase >= 2) {
     if (c.flashlightOn) pool.push(['falha', 4.0]);
     pool.push(['mao', 3.6]);
@@ -114,6 +120,8 @@ export function pickNextHorrorEvent(c: DirectorConditions): HorrorEventId {
     pool.push(['escavacao', c.inCave ? 4.0 : 1.6]);
     if (c.inDark) pool.push(['outro', 3.2]);
     if (c.inDark && !c.inCave) pool.push(['capela', 1.5]);
+    if (c.inDark && !c.inCave) pool.push(['casa', 1.5]);
+    if (c.inDark && !c.inCave) pool.push(['vila', 1.0]);
     if (c.inCave || c.inDark) pool.push(['rastejador', c.inCave ? 3.6 : 2.2]);
     if (c.inDark) pool.push(['espectro', 2.8]);
     if (c.inDark) pool.push(['fantasma', 3.6]);

@@ -211,12 +211,12 @@ export const SCARECROW_MODEL = {
         burlap: 'hollow_echo:burlap_cloth',
     },
     elements: [
-        // Rotting central stake driven into the cursed soil
-        { from: [7, 0, 7], to: [9, 26, 9], faces: { all: { texture: '#wood' } } },
-        // Wide crooked crossbar for outstretched arms
-        { from: [-4, 18.5, 7.2], to: [20, 20.5, 8.8], rotation: { axis: 'z', angle: 4, origin: [8, 19.5, 8] }, faces: { all: { texture: '#wood' } } },
+        // Tall rotting central stake rising above the 1.875-block cornfield!
+        { from: [6.8, 0, 6.8], to: [9.2, 31, 9.2], faces: { all: { texture: '#wood' } } },
+        // Wide crooked crossbar for outstretched arms (high above corn leaves)
+        { from: [-6, 22.5, 7.1], to: [22, 24.7, 8.9], rotation: { axis: 'z', angle: 5, origin: [8, 23.6, 8] }, faces: { all: { texture: '#wood' } } },
         // Tattered dark burlap coat wrapped around torso
-        { from: [5, 10, 5.5], to: [11, 21, 10.5], faces: { all: { texture: '#burlap' } } },
+        { from: [4.8, 12.5, 5.2], to: [11.2, 25.0, 10.8], faces: { all: { texture: '#burlap' } } },
     ],
 };
 // Sculpted 3D Cursed Bone Totem (dangling bone chimes & skull animated live in TotemRenderer!)
@@ -239,5 +239,87 @@ export const TOTEM_MODEL = {
         // Ritual blood-stained lashings & lashed bone cross-shards
         { from: [6.2, 17.5, 6.2], to: [9.8, 20.2, 9.8], faces: { all: { texture: '#blood' } } },
         { from: [6.5, 24, 6.5], to: [9.5, 27.5, 9.5], faces: { all: { texture: '#bone' } } },
+    ],
+};
+// Sculpted 3D Tall Cursed Corn (y=0..30 = 1.875 blocks tall — rises above eye height! Walk-through non-solid!)
+export const TALL_CORN_GEOMETRY = {
+    model: [[px(1), 0, px(1), px(15), 1, px(15)]],
+    collision: [],
+    selection: [[px(1), 0, px(1), px(15), 1, px(15)]],
+    occlusion: [],
+};
+export const TALL_CORN_MODEL = {
+    textures: {
+        stalk: 'hollow_echo:corn_stalk',
+        leaf: 'hollow_echo:corn_leaf',
+        cob: 'hollow_echo:corn_cob',
+    },
+    elements: [
+        // Three clustered tall dry corn stalks at varied heights (up to y=30!)
+        { from: [3.2, 0, 3.6], to: [5.0, 29, 5.4], faces: { all: { texture: '#stalk' } } },
+        { from: [10.4, 0, 4.2], to: [12.2, 27, 6.0], faces: { all: { texture: '#stalk' } } },
+        { from: [6.6, 0, 10.6], to: [8.6, 30.5, 12.6], faces: { all: { texture: '#stalk' } } },
+        // Sweeping angled dry overhanging corn leaves blocking sightlines!
+        { from: [0, 8, 4], to: [12, 10.2, 5.2], rotation: { axis: 'z', angle: 24, origin: [4.2, 9, 4.5] }, faces: { all: { texture: '#leaf' } } },
+        { from: [4, 15, 4.5], to: [16, 17.4, 5.8], rotation: { axis: 'z', angle: -22, origin: [11.2, 16, 5] }, faces: { all: { texture: '#leaf' } } },
+        { from: [6.5, 12, 2], to: [8.0, 14.2, 15.5], rotation: { axis: 'x', angle: 20, origin: [7.5, 13, 11.5] }, faces: { all: { texture: '#leaf' } } },
+        { from: [0.5, 20, 10.8], to: [15.5, 22.4, 12.2], rotation: { axis: 'z', angle: -16, origin: [7.5, 21, 11.5] }, faces: { all: { texture: '#leaf' } } },
+        { from: [2.5, 23, 3.2], to: [14.5, 25.0, 4.6], rotation: { axis: 'z', angle: 18, origin: [4.2, 24, 4.0] }, faces: { all: { texture: '#leaf' } } },
+        // Withered pale yellow-ochre corn cobs tucked along the stalks
+        { from: [4.8, 13.5, 4.6], to: [7.0, 18.8, 6.8], rotation: { axis: 'z', angle: -18, origin: [5.5, 15, 5.5] }, faces: { all: { texture: '#cob' } } },
+        { from: [8.4, 15.5, 10.2], to: [10.6, 20.6, 12.4], rotation: { axis: 'z', angle: 16, origin: [9.2, 17, 11.2] }, faces: { all: { texture: '#cob' } } },
+        // Dried golden-ash top tassels
+        { from: [3.6, 28.5, 4.0], to: [4.8, 31.5, 5.2], faces: { all: { texture: '#cob' } } },
+        { from: [7.0, 30.0, 11.0], to: [8.2, 32.0, 12.2], faces: { all: { texture: '#cob' } } },
+    ],
+};
+// Sculpted 3D Tall Dead Wheat (y=0..22 = ~1.4 blocks tall — dense withered golden-ash field, walk-through!)
+export const TALL_WHEAT_GEOMETRY = {
+    model: [[px(1), 0, px(1), px(15), 1, px(15)]],
+    collision: [],
+    selection: [[px(1), 0, px(1), px(15), 1, px(15)]],
+    occlusion: [],
+};
+export const TALL_WHEAT_MODEL = {
+    textures: {
+        wheat: 'hollow_echo:dead_wheat',
+        stalk: 'hollow_echo:corn_stalk',
+    },
+    elements: [
+        // Clustered slanted tall wheat sheaves
+        { from: [2.2, 0, 2.6], to: [3.6, 18, 4.0], rotation: { axis: 'z', angle: 8, origin: [3, 0, 3.3] }, faces: { all: { texture: '#stalk' } } },
+        { from: [11.6, 0, 3.0], to: [13.0, 20, 4.4], rotation: { axis: 'z', angle: -10, origin: [12.3, 0, 3.7] }, faces: { all: { texture: '#stalk' } } },
+        { from: [6.8, 0, 7.2], to: [8.2, 21, 8.6], rotation: { axis: 'x', angle: 7, origin: [7.5, 0, 7.9] }, faces: { all: { texture: '#stalk' } } },
+        { from: [3.2, 0, 11.4], to: [4.6, 19, 12.8], rotation: { axis: 'x', angle: -9, origin: [3.9, 0, 12.1] }, faces: { all: { texture: '#stalk' } } },
+        { from: [11.0, 0, 11.2], to: [12.4, 18.5, 12.6], rotation: { axis: 'z', angle: 11, origin: [11.7, 0, 11.9] }, faces: { all: { texture: '#stalk' } } },
+        // Heavy nodding dry grain heads on top
+        { from: [1.4, 16, 2.0], to: [4.4, 21.5, 5.0], rotation: { axis: 'z', angle: 16, origin: [3, 18, 3.5] }, faces: { all: { texture: '#wheat' } } },
+        { from: [10.6, 17, 2.4], to: [13.8, 22.5, 5.4], rotation: { axis: 'z', angle: -16, origin: [12.2, 19, 3.9] }, faces: { all: { texture: '#wheat' } } },
+        { from: [6.0, 18, 6.4], to: [9.2, 23.2, 9.6], rotation: { axis: 'x', angle: 14, origin: [7.6, 20, 8.0] }, faces: { all: { texture: '#wheat' } } },
+        { from: [2.4, 16.5, 10.6], to: [5.4, 21.8, 13.6], rotation: { axis: 'x', angle: -16, origin: [3.9, 18.5, 12.1] }, faces: { all: { texture: '#wheat' } } },
+        { from: [10.2, 16.0, 10.4], to: [13.2, 21.2, 13.4], rotation: { axis: 'z', angle: 18, origin: [11.7, 18.2, 11.9] }, faces: { all: { texture: '#wheat' } } },
+    ],
+};
+// Sculpted 3D Rusted Roadside Streetlamp Base (concrete plinth + lower steel shaft; FlickeringLampRenderer extends
+// the pole seamlessly to 5.45 BLOCKS TALL with utility crossarm, gooseneck hood, dangling power wire & 5-block glow cone!)
+export const FLICKERING_LAMP_GEOMETRY = {
+    model: [[px(4), 0, px(4), px(12), 1, px(12)]],
+    collision: [[px(5), 0, px(5), px(11), 1, px(11)]],
+    selection: [[px(4), 0, px(4), px(12), 1, px(12)]],
+    occlusion: [],
+};
+export const FLICKERING_LAMP_MODEL = {
+    textures: {
+        iron: 'hollow_echo:ward_iron',
+        rust: 'hollow_echo:blood_rust',
+        stone: 'hollow_echo:ash_stone',
+    },
+    elements: [
+        // Heavy bolted weathered concrete road-side plinth
+        { from: [3.2, 0, 3.2], to: [12.8, 4.5, 12.8], faces: { all: { texture: '#stone' } } },
+        { from: [4.6, 4.5, 4.6], to: [11.4, 7.5, 11.4], faces: { all: { texture: '#iron' } } },
+        // Lower vertical rusted steel mast (1-block base that seamlessly joins the 5.45-block tall upper pole!)
+        { from: [6.4, 7.5, 6.4], to: [9.6, 16.0, 9.6], faces: { all: { texture: '#iron' } } },
+        { from: [6.0, 12.0, 6.0], to: [10.0, 14.2, 10.0], faces: { all: { texture: '#rust' } } },
     ],
 };

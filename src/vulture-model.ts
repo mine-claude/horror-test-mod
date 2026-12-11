@@ -25,9 +25,13 @@ export function buildOmenVulture(kit: any) {
     return m;
   };
 
+  const facing = new THREE.Group();
+  facing.rotation.y = Math.PI; // align +Z sculpted beak/neck to MineClaude's -Z forward axis
+  group.add(facing);
+
   const body = new THREE.Group();
   body.position.set(0, 0.48, 0);
-  group.add(body);
+  facing.add(body);
 
   // Hunched avian torso + ruffled dark neck collar
   body.add(box(0.32, 0.28, 0.56, featherMat, 0, 0, 0));
@@ -103,22 +107,27 @@ export function poseOmenVulture(rig: any, st: { pose: string | null; time: numbe
   }
 
   const rapid = pose === 'startle';
-  // Thermal soaring: periodic slow heavy wingbeats interspersed with eerie motionless glides!
-  const glideCycle = Math.sin(t * 0.55);
-  const flapAmp = rapid ? 0.78 : (glideCycle > -0.15 ? 0.52 : 0.08);
-  const flapFreq = rapid ? 14.0 : 4.8;
+  // Expressive thermal soaring: deep powerful wingbeats alternating with banked gliding!
+  const glideCycle = Math.sin(t * 0.65);
+  const smoothGlide = 0.5 + 0.5 * Math.tanh(glideCycle * 2.2);
+  const flapAmp = rapid ? 0.88 : (0.16 + smoothGlide * 0.52);
+  const flapFreq = rapid ? 13.5 : 5.4;
   const beat = Math.sin(t * flapFreq) * flapAmp;
-  const tipLag = Math.sin(t * flapFreq - 0.85) * (flapAmp * 0.75);
+  const tipLag = Math.sin(t * flapFreq - 0.9) * (flapAmp * 0.82);
 
-  rig.body.position.set(0, 0.54 - beat * 0.14, 0);
-  rig.body.rotation.set(rapid ? -0.22 : 0.06, 0, rapid ? Math.sin(t * 8) * 0.15 : 0.24); // banked circling roll!
-  rig.neck.rotation.set(0.18, Math.sin(t * 1.1) * 0.22, 0);
-  rig.head.rotation.set(0.28, Math.sin(t * 1.5) * 0.45, -0.15);
+  rig.body.position.set(0, 0.56 - beat * 0.16, 0);
+  rig.body.rotation.set(
+    rapid ? -0.24 : 0.05 + Math.cos(t * flapFreq) * 0.06,
+    0,
+    rapid ? Math.sin(t * 8.5) * 0.2 : 0.22 + Math.sin(t * 0.7) * 0.12,
+  ); // dynamic banked circling roll!
+  rig.neck.rotation.set(0.18 + Math.sin(t * 1.6) * 0.06, Math.sin(t * 1.1) * 0.26, 0);
+  rig.head.rotation.set(0.28, Math.sin(t * 1.5) * 0.50 + tw * 0.35, -0.15);
 
-  rig.wingL.inner.rotation.set(0, 0, beat + 0.12);
-  rig.wingL.tip.rotation.set(0, 0, tipLag - 0.08);
-  rig.wingR.inner.rotation.set(0, 0, -(beat + 0.12));
-  rig.wingR.tip.rotation.set(0, 0, -(tipLag - 0.08));
-  rig.tail.rotation.set(0.12 - beat * 0.15, 0, 0);
-  rig.legs.rotation.set(-1.15, 0, 0); // talons tucked back in flight
+  rig.wingL.inner.rotation.set(0, 0.05 * beat, beat + 0.14);
+  rig.wingL.tip.rotation.set(0, 0, tipLag - 0.10);
+  rig.wingR.inner.rotation.set(0, -0.05 * beat, -(beat + 0.14));
+  rig.wingR.tip.rotation.set(0, 0, -(tipLag - 0.10));
+  rig.tail.rotation.set(0.10 - beat * 0.20, Math.sin(t * 0.9) * 0.14, 0);
+  rig.legs.rotation.set(-1.15 + beat * 0.08, 0, 0); // talons tucked back in flight
 }

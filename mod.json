@@ -1,0 +1,12 @@
+{
+  "id": "hollow_echo",
+  "name": "O Eco Oco",
+  "version": "0.5.0",
+  "icon": "icon.png",
+  "description": "Mod de terror psicológico e mistério: Filmadora 3D com imagem ao vivo no LCD, Visão Noturna e Zoom, 7 criaturas procedurais 3D (incluindo Fantasma da Câmera invisível a olho nu, Espreitador das Árvores e Urubus), neblina Silent Hill, Chuva de Sangue, mão 3D na lente, fazendas amaldiçoadas e 18 sons 3D HRTF. Comandos /eco.",
+  "authors": ["MineClaude"],
+  "entrypoints": {
+    "main": ["src/main.ts"],
+    "client": ["src/client.ts"]
+  }
+}

@@ -29,6 +29,11 @@ export const BLOCK = Object.freeze({
   bonePile: `${MOD_ID}:bone_pile`,
   scarecrow: `${MOD_ID}:cursed_scarecrow`,
   totem: `${MOD_ID}:cursed_totem`,
+  tallCorn: `${MOD_ID}:tall_corn`,
+  tallWheat: `${MOD_ID}:tall_wheat`,
+  crackedAsphalt: `${MOD_ID}:cracked_asphalt`,
+  roadLine: `${MOD_ID}:road_line`,
+  flickeringLamp: `${MOD_ID}:flickering_lamp`,
 });
 
 export const MOB = Object.freeze({

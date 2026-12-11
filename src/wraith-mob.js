@@ -100,7 +100,7 @@ export class LensWraith extends MobType {
         }
         catch { /* */ }
     }
-    #fair(p) { return !!p && !p.dead && !p.creative && !(p.room && p.room !== 'mundo'); }
+    #fair(p) { return !!p && !p.dead && !(p.room && p.room !== 'mundo'); }
     ai(e) {
         if (!stalkerOn(this.#env.ctx))
             return { stay: true };
@@ -175,20 +175,22 @@ export class LensWraith extends MobType {
             }
             // Creeps steadily closer when you aren't holding light/camcorder on it
             const pace = camOrLight ? 1.0 : 2.6;
-            return { walk: [(dx / len) * pace, (dz / len) * pace], yaw };
+            return { walk: [dx / len, dz / len], pace, yaw };
         }
         // manifest: rapid phantom surge -> one chilling strike -> dissolves into mist!
         if (bd <= 2.3 && Math.abs(p.pos.y - m.pos.y) <= 2.4) {
-            try {
-                p.damage(6, DAMAGE.claw);
+            if (!p.creative) {
+                try {
+                    p.damage(6, DAMAGE.claw);
+                }
+                catch { /* */ }
             }
-            catch { /* */ }
             this.#say(e, 'whisper', 22);
             this.#env.sendJolt(p, 1.0, 750, 0.95);
             this.#env.sendFlash?.(p, 'NAO OLHE', 700);
             this.#dissolve(e, false);
             return { stay: true };
         }
-        return { walk: [(dx / len) * 4.4, (dz / len) * 4.4], yaw };
+        return { walk: [dx / len, dz / len], pace: 4.4, yaw };
     }
 }

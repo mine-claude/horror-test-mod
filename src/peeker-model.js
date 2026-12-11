@@ -21,9 +21,12 @@ export function buildTreePeeker(kit) {
         m.position.set(x, y, z);
         return m;
     };
+    const facing = new THREE.Group();
+    facing.rotation.y = Math.PI; // align +Z sculpted mask face to MineClaude's -Z forward axis
+    group.add(facing);
     const pelvis = new THREE.Group();
     pelvis.position.set(0, 1.05, 0);
-    group.add(pelvis);
+    facing.add(pelvis);
     // Lean bark-dark torso + spine pivot (leans sharply sideways out from behind tree trunks!)
     const spine = new THREE.Group();
     spine.position.set(0, 0.10, 0);
@@ -68,11 +71,11 @@ export function buildTreePeeker(kit) {
     const legL = new THREE.Group();
     legL.position.set(-0.12, 1.05, 0);
     legL.add(box(0.11, 1.05, 0.11, barkMat, 0, -0.52, 0));
-    group.add(legL);
+    facing.add(legL);
     const legR = new THREE.Group();
     legR.position.set(0.12, 1.05, 0);
     legR.add(box(0.11, 1.05, 0.11, barkMat, 0, -0.52, 0));
-    group.add(legR);
+    facing.add(legR);
     return { group, legs: [], arms: [], rig: { pelvis, spine, head, armL, armR, legL, legR } };
 }
 export function poseTreePeeker(rig, st) {

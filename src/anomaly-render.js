@@ -120,26 +120,26 @@ export class ScarecrowRenderer extends BlockEntityRenderer {
         const stitchMat = track(new T.MeshBasicMaterial({ color: 0x161210 }));
         // Pivoting stitched burlap sack head on top of the wooden cross (y = 1.64)
         const head = new T.Group();
-        head.position.set(0.5, 1.64, 0.5);
-        const sack = new T.Mesh(track(new T.BoxGeometry(0.34, 0.38, 0.34)), sackMat);
+        head.position.set(0.5, 1.98, 0.5);
+        const sack = new T.Mesh(track(new T.BoxGeometry(0.36, 0.40, 0.36)), sackMat);
         sack.position.y = 0.14;
         const topKnot = new T.Mesh(track(new T.BoxGeometry(0.16, 0.14, 0.16)), ragMat);
-        topKnot.position.set(0.03, 0.36, -0.02);
+        topKnot.position.set(0.03, 0.38, -0.02);
         const eyeL = new T.Mesh(track(new T.BoxGeometry(0.055, 0.035, 0.02)), eyeMat);
-        eyeL.position.set(-0.075, 0.16, 0.175);
+        eyeL.position.set(-0.075, 0.16, 0.185);
         const eyeR = new T.Mesh(track(new T.BoxGeometry(0.055, 0.035, 0.02)), eyeMat);
-        eyeR.position.set(0.075, 0.16, 0.175);
+        eyeR.position.set(0.075, 0.16, 0.185);
         const mouth = new T.Mesh(track(new T.BoxGeometry(0.16, 0.03, 0.02)), stitchMat);
-        mouth.position.set(0, 0.04, 0.175);
+        mouth.position.set(0, 0.04, 0.185);
         head.add(sack, topKnot, eyeL, eyeR, mouth);
         // 4 dangling tattered cloth strips hanging off the outstretched crossbar arms (swaying in the wind!)
         const strips = [];
-        const stripGeo = track(new T.BoxGeometry(0.11, 0.48, 0.02));
-        for (const sx of [-0.45, -0.18, 0.18, 0.45]) {
+        const stripGeo = track(new T.BoxGeometry(0.11, 0.52, 0.02));
+        for (const sx of [-0.52, -0.22, 0.22, 0.52]) {
             const p = new T.Group();
-            p.position.set(0.5 + sx, 1.22, 0.5);
+            p.position.set(0.5 + sx, 1.48, 0.5);
             const m = new T.Mesh(stripGeo, ragMat);
-            m.position.y = -0.24;
+            m.position.y = -0.26;
             p.add(m);
             e.group.add(p);
             strips.push(p);
@@ -216,6 +216,181 @@ export class TotemRenderer extends BlockEntityRenderer {
         }
     }
 }
+// Towering 5.45-block-tall Rusted Rural Streetlamp (~3x player height!):
+//   - Slim tapering rusted iron pole rising seamlessly from y=1.0 to y=5.45 with bolted junction box & collar rings;
+//   - Weathered wooden utility crossarm at y=4.45 with ceramic insulators + snapped dangling power wire swaying in wind;
+//   - Curved 1.55-block cantilevered gooseneck arm overhanging the road + rusted reflector shade + sputtering amber bulb;
+//   - Tall 4.9-block volumetric flickering sodium-amber light cone pouring onto the cracked asphalt below!
+export class FlickeringLampRenderer extends BlockEntityRenderer {
+    maxDistance = 88;
+    create(e) {
+        const T = e.THREE;
+        const track = (r) => e.track(r);
+        const ironMat = track(new T.MeshLambertMaterial({ color: 0x2c3035 }));
+        const rustMat = track(new T.MeshLambertMaterial({ color: 0x4b2f26 }));
+        const woodMat = track(new T.MeshLambertMaterial({ color: 0x3b2f24 }));
+        const ceramicMat = track(new T.MeshLambertMaterial({ color: 0xb6b2a6 }));
+        const wireMat = track(new T.MeshBasicMaterial({ color: 0x111316 }));
+        const bulbMat = track(new T.MeshBasicMaterial({ color: 0xffd07a }));
+        const haloMat = track(new T.ShaderMaterial({
+            transparent: true,
+            depthWrite: false,
+            blending: T.AdditiveBlending,
+            uniforms: {
+                uColor: { value: new T.Color(1.0, 0.78, 0.40) },
+                uOpacity: { value: 0.42 },
+            },
+            vertexShader: /* glsl */ `
+        varying vec3 vN;
+        varying vec3 vV;
+        void main() {
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vV = normalize(-mv.xyz);
+          vN = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+            fragmentShader: /* glsl */ `
+        precision highp float;
+        uniform vec3 uColor;
+        uniform float uOpacity;
+        varying vec3 vN;
+        varying vec3 vV;
+        void main() {
+          float core = pow(clamp(abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0), 2.4);
+          float a = core * uOpacity;
+          if (a < 0.002) discard;
+          gl_FragColor = vec4(uColor * a, a);
+        }
+      `,
+        }));
+        // Soft Fresnel + vertical-fade volumetric lamp cone: ZERO hard triangle edges and ZERO flat ground ring!
+        const coneMat = track(new T.ShaderMaterial({
+            transparent: true,
+            depthWrite: false,
+            blending: T.AdditiveBlending,
+            side: T.DoubleSide,
+            uniforms: {
+                uColor: { value: new T.Color(1.0, 0.72, 0.32) },
+                uOpacity: { value: 0.24 },
+            },
+            vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        varying vec3 vN;
+        varying vec3 vV;
+        void main() {
+          vUv = uv;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vV = normalize(-mv.xyz);
+          vN = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+            fragmentShader: /* glsl */ `
+        precision highp float;
+        uniform vec3 uColor;
+        uniform float uOpacity;
+        varying vec2 vUv;
+        varying vec3 vN;
+        varying vec3 vV;
+        void main() {
+          // vUv.y: 1.0 at lamp bulb -> 0.0 at ground
+          float topFade = smoothstep(1.0, 0.90, vUv.y);
+          float botFade = pow(clamp(vUv.y, 0.0, 1.0), 1.85);
+          // Silky Fresnel rim falloff eliminates harsh geometric triangle silhouettes completely!
+          float fresnel = pow(clamp(abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0), 2.35);
+          float a = topFade * botFade * fresnel * uOpacity;
+          if (a < 0.002) discard;
+          gl_FragColor = vec4(uColor * a, a);
+        }
+      `,
+        }));
+        const root = new T.Group();
+        root.position.set(0.5, 0, 0.5);
+        // Tall tapered steel mast (y = 1.0 -> 5.45 blocks tall!)
+        const lowerMast = new T.Mesh(track(new T.BoxGeometry(0.18, 2.2, 0.18)), ironMat);
+        lowerMast.position.set(0, 2.08, 0);
+        const upperMast = new T.Mesh(track(new T.BoxGeometry(0.14, 2.35, 0.14)), ironMat);
+        upperMast.position.set(0, 4.28, 0);
+        // Rusted collar rings & chest-height electrical junction box
+        const collar1 = new T.Mesh(track(new T.BoxGeometry(0.24, 0.12, 0.24)), rustMat);
+        collar1.position.set(0, 3.12, 0);
+        const collar2 = new T.Mesh(track(new T.BoxGeometry(0.20, 0.10, 0.20)), rustMat);
+        collar2.position.set(0, 5.38, 0);
+        const jbox = new T.Mesh(track(new T.BoxGeometry(0.24, 0.34, 0.16)), rustMat);
+        jbox.position.set(-0.14, 1.72, 0);
+        // Rural wooden utility crossarm + diagonal braces + 4 ceramic insulators at y = 4.45
+        const crossarm = new T.Mesh(track(new T.BoxGeometry(0.12, 0.14, 1.75)), woodMat);
+        crossarm.position.set(-0.08, 4.42, 0);
+        const brace1 = new T.Mesh(track(new T.BoxGeometry(0.05, 0.62, 0.05)), rustMat);
+        brace1.position.set(-0.08, 4.16, -0.36);
+        brace1.rotation.x = 0.68;
+        const brace2 = new T.Mesh(track(new T.BoxGeometry(0.05, 0.62, 0.05)), rustMat);
+        brace2.position.set(-0.08, 4.16, 0.36);
+        brace2.rotation.x = -0.68;
+        const insGeo = track(new T.BoxGeometry(0.08, 0.13, 0.08));
+        for (const iz of [-0.74, -0.36, 0.36, 0.74]) {
+            const ins = new T.Mesh(insGeo, ceramicMat);
+            ins.position.set(-0.08, 4.55, iz);
+            root.add(ins);
+        }
+        // Snapped dangling black power wire hanging off the utility crossarm (sways in the fog wind!)
+        const wirePivot = new T.Group();
+        wirePivot.position.set(-0.08, 4.48, 0.74);
+        const wire1 = new T.Mesh(track(new T.BoxGeometry(0.028, 1.35, 0.028)), wireMat);
+        wire1.position.set(0, -0.67, 0);
+        wirePivot.add(wire1);
+        // Overhanging curved gooseneck arm reaching 1.55 blocks out over the asphalt road!
+        const armDiag = new T.Mesh(track(new T.BoxGeometry(0.88, 0.09, 0.09)), ironMat);
+        armDiag.position.set(0.38, 5.26, 0);
+        armDiag.rotation.z = 0.28;
+        const armStrut = new T.Mesh(track(new T.BoxGeometry(0.75, 0.055, 0.055)), rustMat);
+        armStrut.position.set(0.38, 4.94, 0);
+        armStrut.rotation.z = 0.56;
+        const armHoriz = new T.Mesh(track(new T.BoxGeometry(0.82, 0.085, 0.085)), ironMat);
+        armHoriz.position.set(1.12, 5.36, 0);
+        // Rusted vintage streetlamp reflector shade & glowing sodium-amber glass lamp head
+        const shadeTop = new T.Mesh(track(new T.BoxGeometry(0.56, 0.10, 0.44)), rustMat);
+        shadeTop.position.set(1.48, 5.26, 0);
+        const shadeRim = new T.Mesh(track(new T.BoxGeometry(0.68, 0.07, 0.54)), rustMat);
+        shadeRim.position.set(1.48, 5.18, 0);
+        const bulb = new T.Mesh(track(new T.BoxGeometry(0.28, 0.24, 0.26)), bulbMat);
+        bulb.position.set(1.48, 5.02, 0);
+        // Soft glowing sodium halo + tall 4.9-block volumetric light cone pouring onto the asphalt road!
+        const halo = new T.Mesh(track(new T.SphereGeometry(0.52, 12, 8)), haloMat);
+        halo.position.set(1.48, 4.96, 0);
+        const cone = new T.Mesh(track(new T.CylinderGeometry(0.24, 2.35, 4.9, 14, 1, true)), coneMat);
+        cone.position.set(1.48, 2.52, 0);
+        root.add(lowerMast, upperMast, collar1, collar2, jbox, crossarm, brace1, brace2, wirePivot, armDiag, armStrut, armHoriz, shadeTop, shadeRim, bulb, halo, cone);
+        e.group.add(root);
+        Object.assign(e.store, { halo, cone, bulbMat, haloMat, coneMat, wirePivot, phase: phaseOf(e.pos) });
+    }
+    render(e, frame) {
+        const st = e.store;
+        if (!st.halo)
+            return;
+        const t = frame.time + st.phase;
+        // Sway snapped dangling power cable slowly in the fog wind
+        if (st.wirePivot) {
+            st.wirePivot.rotation.z = Math.sin(t * 1.45) * 0.14 + Math.sin(t * 3.1) * 0.04;
+            st.wirePivot.rotation.x = Math.cos(t * 1.15) * 0.10;
+        }
+        // Erratic horror streetlamp sputter: steady warm sodium glow interrupted by sudden electrical dropouts!
+        const cycle = (t * 0.45) % 1;
+        let on = 1.0;
+        if (cycle > 0.78 && cycle < 0.92) {
+            on = Math.sin(t * 58) > 0.15 ? 0.88 : 0.06;
+        }
+        else if (cycle >= 0.92) {
+            on = 0.06;
+        }
+        st.haloMat.uniforms.uOpacity.value = 0.48 * on;
+        st.coneMat.uniforms.uOpacity.value = 0.26 * on;
+        st.bulbMat.color.setRGB(on, 0.80 * on, 0.44 * on);
+        st.halo.scale.setScalar(0.92 + on * 0.22);
+        st.cone.rotation.z = Math.sin(t * 1.1) * 0.025;
+    }
+}
 export function registerAnomalyRenderers(ctx) {
     if (!ctx.render?.blockEntity)
         return;
@@ -223,4 +398,5 @@ export function registerAnomalyRenderers(ctx) {
     ctx.render.blockEntity(BLOCK.ward, new AcousticWardRenderer());
     ctx.render.blockEntity(BLOCK.scarecrow, new ScarecrowRenderer());
     ctx.render.blockEntity(BLOCK.totem, new TotemRenderer());
+    ctx.render.blockEntity(BLOCK.flickeringLamp, new FlickeringLampRenderer());
 }

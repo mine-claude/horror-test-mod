@@ -177,6 +177,6 @@ export class Doppelganger extends MobType {
             this.#dissolve(e);
             return { stay: true };
         }
-        return { walk: [(dx / len) * 2.15, (dz / len) * 2.15], yaw };
+        return { walk: [dx / len, dz / len], pace: 2.15, yaw };
     }
 }

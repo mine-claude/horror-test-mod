@@ -94,7 +94,7 @@ export class HollowListener extends MobType {
   }
 
   #fair(p: any): boolean {
-    return !!p && !p.dead && !p.creative && !(p.room && p.room !== 'mundo');
+    return !!p && !p.dead && !(p.room && p.room !== 'mundo');
   }
 
   #nearest(e: any, range: number): any {
@@ -121,13 +121,13 @@ export class HollowListener extends MobType {
   #stepAway(from: { x: number; z: number }, threat: { x: number; z: number }, speed: number) {
     const dx = from.x - threat.x, dz = from.z - threat.z;
     const len = Math.hypot(dx, dz) || 1;
-    return { walk: [(dx / len) * speed, (dz / len) * speed], yaw: yawTo(threat, from) };
+    return { walk: [dx / len, dz / len], pace: speed, yaw: yawTo(threat, from) };
   }
 
   #stepToward(from: { x: number; z: number }, target: { x: number; z: number }, speed: number) {
     const dx = target.x - from.x, dz = target.z - from.z;
     const len = Math.hypot(dx, dz) || 1;
-    return { walk: [(dx / len) * speed, (dz / len) * speed], yaw: yawTo(from, target) };
+    return { walk: [dx / len, dz / len], pace: speed, yaw: yawTo(from, target) };
   }
 
   ai(e: any): any {
@@ -289,7 +289,9 @@ export class HollowListener extends MobType {
       case LISTENER_POSES.hunt: {
         if (dist <= TUNING.attackRange && Math.abs(p.pos.y - m.pos.y) <= 2.4 && e.now >= (d.attackCd ?? 0)) {
           d.attackCd = e.now + TUNING.attackCooldownMs;
-          try { p.damage(TUNING.attackDamage, DAMAGE.claw); } catch { /* */ }
+          if (!p.creative) {
+            try { p.damage(TUNING.attackDamage, DAMAGE.claw); } catch { /* */ }
+          }
           this.#say(e, 'shriek', 22);
           this.#env.sendJolt(p, 1.0, 650, 0.9);
           return { walk: [0, 0], yaw: yawTo(m.pos, p.pos) };

@@ -108,9 +108,10 @@ export class OmenVulture extends MobType {
             const tz = d.anchor.z + Math.sin(d.angle) * (d.radius + 4);
             const dx = tx - m.pos.x, dz = tz - m.pos.z;
             const len = Math.hypot(dx, dz) || 1;
-            d.want = [(dx / len) * 5.2, 2.8, (dz / len) * 5.2];
+            const ux = dx / len, uz = dz / len;
+            d.want = [ux * 5.2, 2.8, uz * 5.2];
             d.age = 0;
-            return { yaw: Math.atan2(-d.want[0], -d.want[2]) };
+            return { walk: [ux, uz], pace: 5.2, yaw: Math.atan2(-ux, -uz) };
         }
         this.#setPose(m, 'circle');
         // Periodic eerie circling vulture caw echoing in the fog
@@ -127,10 +128,11 @@ export class OmenVulture extends MobType {
         const ty = d.anchor.y + Math.sin(d.angle * 2) * 1.1;
         const dx = tx - m.pos.x, dy = ty - m.pos.y, dz = tz - m.pos.z;
         const hLen = Math.hypot(dx, dz) || 1;
-        const speed = clamp(hLen * 1.1, 2.2, 4.8);
-        d.want = [(dx / hLen) * speed, clamp(dy * 1.4, -2.2, 2.4), (dz / hLen) * speed];
+        const ux = dx / hLen, uz = dz / hLen;
+        const speed = clamp(hLen * 1.15, 2.6, 4.8);
+        d.want = [ux * speed, clamp(dy * 1.4, -2.2, 2.6), uz * speed];
         d.age = 0;
-        return { yaw: Math.atan2(-d.want[0], -d.want[2]) };
+        return { walk: [ux, uz], pace: speed, yaw: Math.atan2(-ux, -uz) };
     }
     travel(e) {
         const d = e.mob.data;

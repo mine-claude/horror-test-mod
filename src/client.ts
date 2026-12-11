@@ -23,6 +23,7 @@ import { registerHallucinationPass } from './hallucinations.ts';
 import { BodycamCameraMode, createJoltShaker, sampleBodycamMotion } from './camera.ts';
 import { registerHorrorShader } from './shader.ts';
 import { registerBloodRainPass } from './blood-rain.ts';
+import { registerFlashlightBeamPass } from './flashlight-beam.ts';
 import { registerCamcorderRigPass } from './camcorder-rig.ts';
 import { registerHorrorHud, type HudState } from './hud.ts';
 import { clamp } from './math.ts';
@@ -57,43 +58,56 @@ class CamZoomAction extends InputAction {
   defaultKeys = ['KeyZ'];
 }
 
+/**
+ * Extracts real-time procedural animation inputs from the engine's `animate(m, frame)` signature:
+ *   - `frame.now` is `performance.now()` in ms -> converted to seconds + deterministic per-mob phase offset (`m.id`),
+ *   - `frame.speed` is horizontal ground/air speed in blocks/s,
+ *   - `m.pose` is the server-replicated `MobInfo.setPose(...)` state,
+ *   - `m.flash` is > 0 during hit recoil.
+ * Also supports legacy single-argument test mocks `{ rig, pose, time, speed, hurt }`.
+ */
+export function sampleMobAnimFrame(m: any, frame: any, defaultPose: string) {
+  const phase = typeof m?.id === 'number' ? (m.id * 1.37) % 100 : 0;
+  let time: number;
+  if (typeof frame?.now === 'number') {
+    time = frame.now / 1000 + phase;
+  } else if (typeof m?.time === 'number') {
+    time = m.time;
+  } else if (typeof performance !== 'undefined') {
+    time = performance.now() / 1000 + phase;
+  } else {
+    time = 0;
+  }
+  const speed = typeof frame?.speed === 'number' ? frame.speed : (m?.speed ?? 0);
+  const pose = m?.pose ?? m?.mob?.pose ?? defaultPose;
+  const hurt = (typeof m?.flash === 'number' && m.flash > 0) || !!m?.hurt;
+  return { pose, time, speed, hurt };
+}
+
 export class HollowListenerRenderer {
   build(kit: any) { return buildHollowListener(kit); }
-  animate(ctxMob: any) {
-    const rig = ctxMob?.model?.rig ?? ctxMob?.rig;
+  animate(m: any, frame?: any) {
+    const rig = m?.model?.rig ?? m?.rig;
     if (!rig) return;
-    poseHollowListener(rig, {
-      pose: ctxMob?.mob?.pose ?? ctxMob?.pose ?? 'watch',
-      time: ctxMob?.time ?? 0,
-      speed: ctxMob?.speed ?? 0,
-      hurt: !!ctxMob?.hurt,
-    });
+    poseHollowListener(rig, sampleMobAnimFrame(m, frame, 'watch'));
   }
 }
 
 export class RibCrawlerRenderer {
   build(kit: any) { return buildRibCrawler(kit); }
-  animate(ctxMob: any) {
-    const rig = ctxMob?.model?.rig ?? ctxMob?.rig;
+  animate(m: any, frame?: any) {
+    const rig = m?.model?.rig ?? m?.rig;
     if (!rig) return;
-    poseRibCrawler(rig, {
-      pose: ctxMob?.mob?.pose ?? ctxMob?.pose ?? 'crouch',
-      time: ctxMob?.time ?? 0,
-      speed: ctxMob?.speed ?? 0,
-    });
+    poseRibCrawler(rig, sampleMobAnimFrame(m, frame, 'crouch'));
   }
 }
 
 export class LensWraithRenderer {
   build(kit: any) { return buildLensWraith(kit); }
-  animate(ctxMob: any) {
-    const rig = ctxMob?.model?.rig ?? ctxMob?.rig;
+  animate(m: any, frame?: any) {
+    const rig = m?.model?.rig ?? m?.rig;
     if (!rig) return;
-    poseLensWraith(rig, {
-      pose: ctxMob?.mob?.pose ?? ctxMob?.pose ?? 'drift',
-      time: ctxMob?.time ?? 0,
-      speed: ctxMob?.speed ?? 0,
-    });
+    poseLensWraith(rig, sampleMobAnimFrame(m, frame, 'drift'));
   }
 }
 
@@ -103,14 +117,15 @@ export class CameraPhantomRenderer {
     this.#getCamState = getCamState;
   }
   build(kit: any) { return buildCameraPhantom(kit); }
-  animate(ctxMob: any) {
-    const rig = ctxMob?.model?.rig ?? ctxMob?.rig;
+  animate(m: any, frame?: any) {
+    const rig = m?.model?.rig ?? m?.rig;
     if (!rig) return;
     const cs = this.#getCamState();
+    const st = sampleMobAnimFrame(m, frame, 'haunt');
     poseCameraPhantom(rig, {
-      pose: ctxMob?.mob?.pose ?? ctxMob?.pose ?? 'haunt',
-      time: ctxMob?.time ?? 0,
-      speed: ctxMob?.speed ?? 0,
+      pose: st.pose,
+      time: st.time,
+      speed: st.speed,
       camRaise: cs.camRaise,
       nightVisionOn: cs.nightVisionOn,
     });
@@ -119,40 +134,28 @@ export class CameraPhantomRenderer {
 
 export class DoppelgangerRenderer {
   build(kit: any) { return buildDoppelganger(kit); }
-  animate(ctxMob: any) {
-    const rig = ctxMob?.model?.rig ?? ctxMob?.rig;
+  animate(m: any, frame?: any) {
+    const rig = m?.model?.rig ?? m?.rig;
     if (!rig) return;
-    poseDoppelganger(rig, {
-      pose: ctxMob?.mob?.pose ?? ctxMob?.pose ?? 'disguise',
-      time: ctxMob?.time ?? 0,
-      speed: ctxMob?.speed ?? 0,
-    });
+    poseDoppelganger(rig, sampleMobAnimFrame(m, frame, 'disguise'));
   }
 }
 
 export class OmenVultureRenderer {
   build(kit: any) { return buildOmenVulture(kit); }
-  animate(ctxMob: any) {
-    const rig = ctxMob?.model?.rig ?? ctxMob?.rig;
+  animate(m: any, frame?: any) {
+    const rig = m?.model?.rig ?? m?.rig;
     if (!rig) return;
-    poseOmenVulture(rig, {
-      pose: ctxMob?.mob?.pose ?? ctxMob?.pose ?? 'circle',
-      time: ctxMob?.time ?? 0,
-      speed: ctxMob?.speed ?? 0,
-    });
+    poseOmenVulture(rig, sampleMobAnimFrame(m, frame, 'circle'));
   }
 }
 
 export class TreePeekerRenderer {
   build(kit: any) { return buildTreePeeker(kit); }
-  animate(ctxMob: any) {
-    const rig = ctxMob?.model?.rig ?? ctxMob?.rig;
+  animate(m: any, frame?: any) {
+    const rig = m?.model?.rig ?? m?.rig;
     if (!rig) return;
-    poseTreePeeker(rig, {
-      pose: ctxMob?.mob?.pose ?? ctxMob?.pose ?? 'peek_right',
-      time: ctxMob?.time ?? 0,
-      speed: ctxMob?.speed ?? 0,
-    });
+    poseTreePeeker(rig, sampleMobAnimFrame(m, frame, 'peek_right'));
   }
 }
 
@@ -253,6 +256,19 @@ export default function registerClient(ctx: any) {
 
   // 3b) 3D Falling Crimson Blood Rain (world-space depth-occluded + visible inside Camcorder LCD!)
   registerBloodRainPass(ctx, () => (state.horrorOn ? state.bloodRain : 0));
+
+  // 3c) 3D Volumetric Flashlight Light Beam & Illuminated Dust Motes (depth-occluded in world + visible in LCD!)
+  registerFlashlightBeamPass(ctx, {
+    enabled: () => state.horrorOn && state.bodycamOn,
+    flashlightOn: () => state.flashlightOn,
+    beamFlicker: () => state.beamFlicker,
+    battery: () => state.battery,
+    fogDensity: () => state.fogDensity,
+    dread: () => state.dread,
+    blackout: () => state.blackout,
+    bloodRain: () => state.bloodRain,
+    isThirdPerson: () => !!ctx.client?.camera?.current?.()?.showBody,
+  });
 
   // 4) Eclipse & Blood-Rain Sky Darkening during Blackout Fog Nights / Blood Rain / extreme dread
   if (ctx.render?.modifySky) {

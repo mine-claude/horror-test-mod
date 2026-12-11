@@ -63,9 +63,12 @@ export function buildCameraPhantom(kit) {
         m.position.set(x, y, z);
         return m;
     };
+    const facing = new THREE.Group();
+    facing.rotation.y = Math.PI; // align +Z sculpted face/jaw to MineClaude's -Z forward axis
+    group.add(facing);
     const body = new THREE.Group();
     body.position.set(0, 1.25, 0);
-    group.add(body);
+    facing.add(body);
     // Gaunt ghostly rib-mist torso (layered inner core + translucent spectral shroud)
     body.add(box(0.32, 0.74, 0.18, skinMat, 0, 0.06, 0));
     body.add(box(0.42, 0.82, 0.24, veilMat, 0, 0.04, 0));
